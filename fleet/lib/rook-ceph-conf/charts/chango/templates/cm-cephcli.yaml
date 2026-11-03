@@ -16,3 +16,8 @@ data:
 
     ceph osd pool set .mgr nodelete true
     ceph osd pool set .mgr nosizechange true
+
+    # elkan-kueyen multisite: chango is a read-only replica of kueyen
+    waitforpod rook-ceph -l app=rook-ceph-rgw,rgw=elkan-kueyen
+    radosgw-admin zone modify --rgw-realm=elkan-kueyen --rgw-zone=elkan-kueyen-chango --read-only --sync-from-all=true >/dev/null
+    radosgw-admin period update --commit --rgw-realm=elkan-kueyen >/dev/null
