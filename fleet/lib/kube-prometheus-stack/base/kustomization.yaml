@@ -1,0 +1,3 @@
+---
+resources:
+  - es-prometheus-query-auth.yaml
