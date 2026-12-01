@@ -1,7 +1,7 @@
 ---
 defaultNamespace: cloudnativepg-cp
 namespaceLabels:
-  lsst.io/monitor: "true"
+  lsst.io/discover: "true"
 labels:
   bundle: &name cnpg-cluster-new
 helm:
