@@ -11,6 +11,9 @@ prometheus:
     annotations:
       cert-manager.io/cluster-issuer: letsencrypt
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
+      nginx.ingress.kubernetes.io/auth-type: basic
+      nginx.ingress.kubernetes.io/auth-secret: prometheus-query-auth
+      nginx.ingress.kubernetes.io/auth-realm: Prometheus
     paths:
       - /
     pathType: Prefix
@@ -109,9 +112,6 @@ grafana:
     annotations:
       cert-manager.io/cluster-issuer: letsencrypt
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
-      nginx.ingress.kubernetes.io/auth-type: basic
-      nginx.ingress.kubernetes.io/auth-secret: prometheus-query-auth
-      nginx.ingress.kubernetes.io/auth-realm: Prometheus
     paths:
       - /
     pathType: Prefix
