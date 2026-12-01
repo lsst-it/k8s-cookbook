@@ -1,0 +1,16 @@
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: prometheus-query-auth
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: onepassword
+  target:
+    name: prometheus-query-auth
+  data:
+    - secretKey: auth
+      remoteRef:
+        key: prometheus-query-auth
+        property: auth
