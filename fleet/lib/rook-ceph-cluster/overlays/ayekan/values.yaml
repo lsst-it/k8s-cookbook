@@ -1,5 +1,7 @@
 ---
 cephClusterSpec:
+  cephVersion:
+    image: quay.io/ceph/ceph:v19.2.3
   mon:
     count: 3
   cephConfig:
