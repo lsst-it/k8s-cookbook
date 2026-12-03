@@ -5,7 +5,7 @@ metadata:
   name: extended-ceph-exporter
   namespace: rook-ceph
 spec:
-  store: elkan
+  store: elkan-kueyen
   clusterNamespace: rook-ceph
   displayName: extended-ceph-exporter
   capabilities:

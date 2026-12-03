@@ -1,11 +1,13 @@
+# This is a test for the technote explaining the replication
+
 ---
 apiVersion: ceph.rook.io/v1
 kind: CephObjectStoreUser
 metadata:
-  name: chango-elkan
+  name: ittn-088
   namespace: rook-ceph
 spec:
-  store: elkan
+  store: elkan-kueyen
   clusterNamespace: rook-ceph
   quotas:
     maxBuckets: 1

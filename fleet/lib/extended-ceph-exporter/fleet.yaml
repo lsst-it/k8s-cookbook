@@ -54,6 +54,6 @@ targetCustomizations:
       values:
         config:
           rgw:
-            host: http://rook-ceph-rgw-elkan:80
+            host: http://rook-ceph-rgw-elkan-kueyen:80
             existingSecret:
-              name: rook-ceph-object-user-elkan-extended-ceph-exporter
+              name: rook-ceph-object-user-elkan-kueyen-extended-ceph-exporter

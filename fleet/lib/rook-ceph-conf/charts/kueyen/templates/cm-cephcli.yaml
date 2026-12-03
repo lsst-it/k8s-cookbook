@@ -20,3 +20,8 @@ data:
 
     ceph osd pool set .mgr nodelete true
     ceph osd pool set .mgr nosizechange true
+
+    # elkan-kueyen multisite: kueyen is the master zone
+    waitforpod rook-ceph -l app=rook-ceph-rgw,rgw=elkan-kueyen
+    radosgw-admin zone modify --rgw-realm=elkan-kueyen --rgw-zone=elkan-kueyen --master --read-only=false --sync-from-all=false >/dev/null
+    radosgw-admin period update --commit --rgw-realm=elkan-kueyen >/dev/null
