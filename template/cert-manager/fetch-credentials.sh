@@ -5,7 +5,7 @@ set -euo pipefail
 # shellcheck disable=SC1091
 source onepass_item.sh
 
-if ! env | grep -q '^OP_SESSION_'; then
+if ! grep -q '^OP_SESSION_' < <(env); then
   eval "$(op signin)"
 fi
 
