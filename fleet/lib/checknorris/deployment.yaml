@@ -1,0 +1,53 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checknorris
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: checknorris
+  template:
+    metadata:
+      labels:
+        app: checknorris
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: checknorris
+          image: ghcr.io/lsst-it/checknorris:v1.29.0
+          env:
+            # Only the test channel (#checknorris-test-bot) until launch; remove before production.
+            - name: ALLOWED_CHANNELS
+              value: C0CGZKDBZ0V,checknorris-test-bot
+            # Run reports go to Jira as comments, posted by the checknorris service account (checknorris-jira).
+            # A service account's scoped token goes through api.atlassian.com (rubinobs' cloud id), not the site.
+            - name: JIRA_URL
+              value: https://api.atlassian.com/ex/jira/34f7173f-c7ca-4a05-82c6-d7f88d2266ec
+            - name: JIRA_BROWSE_URL
+              value: https://rubinobs.atlassian.net
+          envFrom:
+            - secretRef:
+                name: checknorris-slack
+            - secretRef:
+                name: checknorris-jira   # JIRA_USER, JIRA_TOKEN
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: checknorris-data
