@@ -3,9 +3,8 @@ defaultNamespace: cattle-resources-system
 labels:
   bundle: &name rancher-backup
 helm:
-  chart: *name
+  chart: oci://registry.suse.com/rancher/catalog/rancher-backup
   releaseName: *name
-  repo: https://charts.rancher.io
   version: 109.0.11+up10.0.12
   takeOwnership: true
   timeoutSeconds: 60

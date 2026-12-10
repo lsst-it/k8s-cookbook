@@ -37,18 +37,16 @@ kubectl create namespace cattle-resources-system || true
 
 kubectl apply -f externalsecret-rancher-bkp.yaml
 
-helm upgrade --install rancher-backup-crd rancher-backup-crd \
+helm upgrade --install rancher-backup-crd oci://registry.suse.com/rancher/catalog/rancher-backup-crd \
   --namespace cattle-resources-system \
   --create-namespace \
-  --repo https://charts.rancher.io \
   --version "$version" \
   --wait --timeout 60s \
   --atomic
 
-helm upgrade --install rancher-backup rancher-backup \
+helm upgrade --install rancher-backup oci://registry.suse.com/rancher/catalog/rancher-backup \
   --namespace cattle-resources-system \
   --create-namespace \
-  --repo https://charts.rancher.io \
   --version "$version" \
   --wait --timeout 60s \
   --atomic \
