@@ -4,8 +4,6 @@ labels:
   bundle: &name fleet-conf
 helm:
   releaseName: *name
-  timeoutSeconds: 60
-  waitForJobs: true
   takeOwnership: true
 ignore:
   conditions:
