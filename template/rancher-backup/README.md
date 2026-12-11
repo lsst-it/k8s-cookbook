@@ -15,7 +15,10 @@ Do **not** install Rancher yet.
 ## Steps
 
 - **Install dependencies** listed above.
-- Run the script:
+- **Check out the site's branch** (`dev`, `production` or `cp_production`). The script installs the
+  rancher-backup version that Fleet deploys from that branch (`fleet/lib/rancher-backup/fleet.yaml`),
+  which matches the Rancher version of the site's backups.
+- Run the script from the site's `rke2/rancher.<site>/rancher-backup/` directory:
 
    ```bash
    ./rancher-backup.sh
