@@ -1,0 +1,7 @@
+---
+backend:
+  split:
+    relay:
+      stunService:
+        annotations:
+          metallb.io/loadBalancerIPs: 139.229.134.184

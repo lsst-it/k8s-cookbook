@@ -1,0 +1,10 @@
+---
+defaultNamespace: netbird
+labels:
+  bundle: netbird-pre
+namespaceLabels:
+  lsst.io/discover: "true"
+helm:
+  releaseName: netbird-pre
+  timeoutSeconds: 300
+  waitForJobs: true

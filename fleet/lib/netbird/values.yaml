@@ -1,0 +1,146 @@
+---
+dashboard:
+  config:
+    api:
+      httpEndpoint: https://netbird.${ .ClusterLabels.site }.lsst.org
+      grpcEndpoint: https://netbird.${ .ClusterLabels.site }.lsst.org
+    auth:
+      authority: https://netbird.${ .ClusterLabels.site }.lsst.org/oauth2
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt
+    hosts:
+      - host: netbird.${ .ClusterLabels.site }.lsst.org
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+    tls: &tls
+      - hosts:
+          - netbird.${ .ClusterLabels.site }.lsst.org
+        secretName: netbird-tls
+
+backend:
+  split:
+    management:
+      metrics:
+        enabled: true
+      config:
+        stuns:
+          - proto: udp
+            uri: stun:netbird-stun.${ .ClusterLabels.site }.lsst.org:3478
+            username: ""
+            password: null
+        relay:
+          addresses:
+            - rels://netbird.${ .ClusterLabels.site }.lsst.org:443
+        signal:
+          proto: https
+          uri: netbird.${ .ClusterLabels.site }.lsst.org:443
+        dataStoreEncryptionKeyRef:
+          name: netbird
+          key: datastore-encryption-key
+        embeddedIdp:
+          enabled: true
+          issuer: https://netbird.${ .ClusterLabels.site }.lsst.org/oauth2
+          sessionCookieEncryptionKeyRef:
+            name: netbird
+            key: idp-session-cookie-encryption-key
+          dashboardRedirectURIs:
+            - https://netbird.${ .ClusterLabels.site }.lsst.org/nb-auth
+            - https://netbird.${ .ClusterLabels.site }.lsst.org/nb-silent-auth
+          dashboardPostLogoutRedirectURIs:
+            - https://netbird.${ .ClusterLabels.site }.lsst.org/
+          owner:
+            username: admin
+            email: dtapia@lsst.org
+            passwordRef:
+              name: netbird
+              key: owner-password-bcrypt
+      ingress:
+        http:
+          enabled: true
+          className: nginx
+          annotations:
+            nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+            nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+          hosts:
+            - host: netbird.${ .ClusterLabels.site }.lsst.org
+              paths:
+                - path: /api
+                  pathType: ImplementationSpecific
+                - path: /oauth2
+                  pathType: ImplementationSpecific
+                - path: /ws-proxy/management
+                  pathType: ImplementationSpecific
+          tls: *tls
+        grpc:
+          enabled: true
+          className: nginx
+          annotations: &grpc
+            nginx.ingress.kubernetes.io/backend-protocol: GRPC
+            # peers hold long-lived gRPC streams; the 60s default cuts them
+            nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+            nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+          hosts:
+            - host: netbird.${ .ClusterLabels.site }.lsst.org
+              paths:
+                - path: /management.ManagementService
+                  pathType: ImplementationSpecific
+                - path: /management.ProxyService
+                  pathType: ImplementationSpecific
+          tls: *tls
+
+    signal:
+      metrics:
+        enabled: true
+      ingress:
+        grpc:
+          enabled: true
+          className: nginx
+          annotations: *grpc
+          hosts:
+            - host: netbird.${ .ClusterLabels.site }.lsst.org
+              paths:
+                - path: /signalexchange.SignalExchange
+                  pathType: ImplementationSpecific
+          tls: *tls
+        http:
+          enabled: true
+          className: nginx
+          annotations:
+            nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+            nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+          hosts:
+            - host: netbird.${ .ClusterLabels.site }.lsst.org
+              paths:
+                - path: /ws-proxy/signal
+                  pathType: ImplementationSpecific
+          tls: *tls
+
+    relay:
+      config:
+        exposedAddress: rels://netbird.${ .ClusterLabels.site }.lsst.org:443
+        authSecretRef:
+          name: netbird
+          key: relay-auth-secret
+        metrics:
+          enabled: true
+        stun:
+          enabled: true
+      stunService:
+        enabled: true
+        type: LoadBalancer
+      ingress:
+        enabled: true
+        className: nginx
+        annotations:
+          nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+          nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+        hosts:
+          - host: netbird.${ .ClusterLabels.site }.lsst.org
+            paths:
+              - path: /relay
+                pathType: ImplementationSpecific
+        tls: *tls

@@ -1,0 +1,31 @@
+---
+defaultNamespace: &name netbird
+namespaceLabels:
+  lsst.io/discover: "true"
+labels:
+  bundle: *name
+dependsOn:
+  - selector:
+      matchLabels:
+        bundle: netbird-pre
+helm:
+  chart: *name
+  repo: https://netbirdio.github.io/helms
+  # 2.0.0 is still in release candidates; move to 2.0.0 when it ships
+  version: 2.0.0-rc.5
+  releaseName: *name
+  timeoutSeconds: 300
+  waitForJobs: true
+  valuesFiles:
+    - values.yaml
+targetCustomizations:
+  - name: ruka
+    clusterSelector:
+      matchExpressions:
+        - key: management.cattle.io/cluster-display-name
+          operator: In
+          values:
+            - ruka
+    helm:
+      valuesFiles:
+        - overlays/ruka/values.yaml
