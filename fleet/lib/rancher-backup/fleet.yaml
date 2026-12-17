@@ -5,7 +5,7 @@ labels:
 helm:
   chart: oci://registry.suse.com/rancher/catalog/rancher-backup
   releaseName: *name
-  version: 108.0.0+up9.0.0
+  version: 109.0.11+up10.0.12
   takeOwnership: true
   timeoutSeconds: 60
   waitForJobs: true
