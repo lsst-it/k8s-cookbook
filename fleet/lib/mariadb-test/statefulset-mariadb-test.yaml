@@ -1,0 +1,95 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mariadb-test
+  labels: &labels
+    app.kubernetes.io/name: mariadb-test
+spec:
+  serviceName: mariadb-test
+  replicas: 1
+  selector:
+    matchLabels: *labels
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      terminationGracePeriodSeconds: 600
+      securityContext:
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: mariadb
+          # must match the version on auxtel-mcm.cp.lsst.org
+          image: docker.io/library/mariadb:10.5.29
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: mysql
+              containerPort: 3306
+          env:
+            # only used to initialize an empty data directory
+            - name: MARIADB_ROOT_HOST
+              value: localhost
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mariadb-test
+                  key: root_password
+            - name: MARIADB_DATABASE
+              value: dbtest
+            - name: MARIADB_USER
+              value: dbtest
+            - name: MARIADB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mariadb-test
+                  key: password
+          # ping succeeds without valid credentials, so the probes keep working
+          # if the data directory is replaced
+          startupProbe:
+            exec:
+              command: &ping [mysqladmin, ping, --host=127.0.0.1, --connect-timeout=5]
+            periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 360
+          livenessProbe:
+            exec:
+              command: *ping
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 6
+          readinessProbe:
+            exec:
+              command: *ping
+            periodSeconds: 10
+            timeoutSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+              subPath: mysql
+            - name: config
+              mountPath: /etc/mysql/conf.d/mariadb-test.cnf
+              subPath: mariadb-test.cnf
+              readOnly: true
+          resources:
+            limits:
+              cpu: "4"
+              memory: 8Gi
+            requests:
+              cpu: "1"
+              memory: 8Gi
+      volumes:
+        - name: config
+          configMap:
+            name: mariadb-test
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: rook-ceph-block
+        resources:
+          requests:
+            storage: 100Gi

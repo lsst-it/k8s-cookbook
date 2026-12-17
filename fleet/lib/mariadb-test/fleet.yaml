@@ -1,0 +1,25 @@
+---
+defaultNamespace: &name mariadb-test
+namespaceLabels:
+  lsst.io/discover: "true"
+labels:
+  bundle: *name
+helm:
+  releaseName: *name
+  timeoutSeconds: 900
+  waitForJobs: true
+dependsOn:
+  - selector:
+      matchLabels:
+        bundle: external-secrets-conf
+targetCustomizations:
+  - name: pukem
+    clusterSelector:
+      matchExpressions:
+        - key: management.cattle.io/cluster-display-name
+          operator: In
+          values:
+            - pukem
+    yaml:
+      overlays:
+        - pukem
