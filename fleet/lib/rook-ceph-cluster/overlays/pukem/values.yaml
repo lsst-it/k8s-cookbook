@@ -30,8 +30,6 @@ cephClusterSpec:
     osd:
       # mClock profile: prioritize client I/O over background work
       osd_mclock_profile: high_client_ops
-      # Average sequential bandwidth per HDD (MiB/s)
-      osd_mclock_max_sequential_bandwidth_hdd: "100"
       # Allow manual recovery/backfill limits to apply
       osd_mclock_override_recovery_settings: "true"
 
