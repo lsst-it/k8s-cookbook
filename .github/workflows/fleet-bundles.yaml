@@ -18,6 +18,29 @@ jobs:
           sudo curl -sL https://github.com/rancher/fleet/releases/download/v0.15.9/fleet-linux-amd64 -o /bin/fleet
           sudo chmod +x /bin/fleet
 
+      # fleet apply -o only writes the bundle, but the v0.15 CLI exits 1
+      # when there is no kubeconfig at all. This one is never contacted.
+      - name: dummy kubeconfig for fleet apply
+        run: |
+          mkdir -p ~/.kube
+          cat > ~/.kube/config <<'EOF'
+          apiVersion: v1
+          kind: Config
+          clusters:
+            - name: ci
+              cluster:
+                server: https://127.0.0.1:1
+          contexts:
+            - name: ci
+              context:
+                cluster: ci
+                user: ci
+          current-context: ci
+          users:
+            - name: ci
+              user: {}
+          EOF
+
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
