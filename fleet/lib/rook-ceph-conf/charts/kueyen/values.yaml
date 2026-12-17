@@ -3,3 +3,14 @@ users:
   - name: mimir
     spec:
       store: o11y
+  # used by the exporter on chango, which gets this user through replication
+  - name: extended-ceph-exporter
+    spec:
+      store: elkan-kueyen
+      displayName: extended-ceph-exporter
+      capabilities:
+        buckets: read
+        metadata: read
+        usage: read
+        users: read
+        zone: read
