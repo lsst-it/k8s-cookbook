@@ -8,6 +8,24 @@ helm:
   releaseName: *name
   timeoutSeconds: 300
   waitForJobs: true
+diff:
+  comparePatches:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: keycloak-operator
+      namespace: keycloak
+      jsonPointers: &managedBy
+        - /metadata/labels/app.kubernetes.io~1managed-by
+    - apiVersion: v1
+      kind: Service
+      name: keycloak-operator
+      namespace: keycloak
+      jsonPointers: *managedBy
+    - apiVersion: v1
+      kind: ServiceAccount
+      name: keycloak-operator
+      namespace: keycloak
+      jsonPointers: *managedBy
 dependsOn:
   - selector:
       matchLabels:
