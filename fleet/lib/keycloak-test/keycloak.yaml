@@ -34,3 +34,15 @@ spec:
     requests:
       cpu: 500m
       memory: 1Gi
+  scheduling:
+    affinity:
+      podAntiAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app: keycloak
+                  app.kubernetes.io/instance: keycloak
+                  app.kubernetes.io/managed-by: keycloak-operator
