@@ -1,0 +1,10 @@
+---
+defaultNamespace: keycloak
+labels:
+  bundle: &name keycloak-operator-crds
+helm:
+  releaseName: *name
+  takeOwnership: true
+  force: true
+  timeoutSeconds: 60
+  waitForJobs: true
