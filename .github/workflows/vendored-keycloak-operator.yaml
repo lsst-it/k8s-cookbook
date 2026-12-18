@@ -1,0 +1,26 @@
+---
+# yamllint disable rule:quoted-strings
+name: vendored keycloak operator
+
+"on":
+  - push
+
+permissions:
+  contents: read
+
+jobs:
+  vendored-keycloak-operator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Regenerate from the pinned VERSION
+        run: ./utils/vendor-keycloak-operator.sh
+
+      - name: Fail if the committed files differ
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            echo "::error::Keycloak operator files do not match VERSION in utils/vendor-keycloak-operator.sh; run the script and commit"
+            exit 1
+          fi

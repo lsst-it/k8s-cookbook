@@ -1,0 +1,20 @@
+---
+defaultNamespace: keycloak-test
+namespaceLabels:
+  lsst.io/discover: "true"
+labels:
+  bundle: &name keycloak-test
+helm:
+  releaseName: *name
+  timeoutSeconds: 300
+  waitForJobs: true
+dependsOn:
+  - selector:
+      matchLabels:
+        bundle: keycloak-operator-crds
+  - selector:
+      matchLabels:
+        bundle: cnpg-system
+  - selector:
+      matchLabels:
+        bundle: external-secrets
