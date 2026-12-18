@@ -10,10 +10,9 @@ set -euo pipefail
 # renovate: datasource=github-tags depName=keycloak/keycloak-k8s-resources
 VERSION=26.8.3
 
-# shortcut: the operator lives in the ruka-only keycloak-test bundle for now; after the in-place
-# switch set these to fleet/lib/keycloak-operator and keycloak
-OPERATOR_DIR=fleet/lib/keycloak-test
-OPERATOR_NS=keycloak-test
+# the operator runs in the same namespace as the Keycloak it manages
+OPERATOR_DIR=fleet/lib/keycloak-operator
+OPERATOR_NS=keycloak
 
 CRD_DIR=fleet/lib/keycloak-operator-crds
 SRC="https://raw.githubusercontent.com/keycloak/keycloak-k8s-resources/${VERSION}/kubernetes"

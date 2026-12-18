@@ -1,9 +1,9 @@
 ---
-defaultNamespace: keycloak-test
+defaultNamespace: keycloak
 namespaceLabels:
   lsst.io/discover: "true"
 labels:
-  bundle: &name keycloak-test
+  bundle: &name keycloak-operator
 helm:
   releaseName: *name
   timeoutSeconds: 300
@@ -12,9 +12,3 @@ dependsOn:
   - selector:
       matchLabels:
         bundle: keycloak-operator-crds
-  - selector:
-      matchLabels:
-        bundle: cnpg-system
-  - selector:
-      matchLabels:
-        bundle: external-secrets
