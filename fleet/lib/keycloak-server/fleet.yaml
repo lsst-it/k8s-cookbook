@@ -1,0 +1,24 @@
+---
+defaultNamespace: &name keycloak
+namespaceLabels:
+  lsst.io/discover: "true"
+labels:
+  bundle: *name
+helm:
+  releaseName: *name
+  # the first start after the switch upgrades the database schema
+  timeoutSeconds: 600
+  waitForJobs: true
+  values:
+    instances: 3
+    hostname: keycloak.${ get .ClusterLabels "management.cattle.io/cluster-display-name" }.${ .ClusterLabels.site }.lsst.org
+dependsOn:
+  - selector:
+      matchLabels:
+        bundle: keycloak-pre
+  - selector:
+      matchLabels:
+        bundle: keycloak-pg
+  - selector:
+      matchLabels:
+        bundle: keycloak-operator

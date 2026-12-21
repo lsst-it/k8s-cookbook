@@ -2,5 +2,17 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Keycloak operator manifests vendored by utils/vendor-keycloak-operator.sh",
+      "managerFilePatterns": [
+        "/^utils/vendor-keycloak-operator\\.sh$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nVERSION=(?<currentValue>\\S+)"
+      ]
+    }
   ]
 }
