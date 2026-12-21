@@ -1,0 +1,11 @@
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStoreUser
+metadata:
+  name: rubinobs-dp1
+  namespace: rook-ceph
+spec:
+  store: dac-archive
+  clusterNamespace: rook-ceph
+  quotas:
+    maxBuckets: 1
