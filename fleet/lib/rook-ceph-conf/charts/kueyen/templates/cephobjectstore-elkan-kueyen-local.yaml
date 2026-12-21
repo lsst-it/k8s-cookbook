@@ -1,0 +1,94 @@
+# Second zone group in elkan-realm-kueyen. It has a single zone, so its objects
+# stay on kueyen. It shows that a realm can hold more than one zone group.
+
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectZoneGroup
+metadata:
+  name: elkan-zonegroup-kueyen-local
+  namespace: rook-ceph
+spec:
+  realm: elkan-realm-kueyen
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectZone
+metadata:
+  name: elkan-zone-kueyen-local
+  namespace: rook-ceph
+spec:
+  zoneGroup: elkan-zonegroup-kueyen-local
+  customEndpoints:
+    - https://s3.elkan-local.kueyen.dev.lsst.org
+  metadataPool:
+    failureDomain: host
+    replicated:
+      size: 3
+    quotas:
+      maxSize: 10Gi
+  dataPool:
+    failureDomain: host
+    erasureCoded:
+      dataChunks: 2
+      codingChunks: 1
+    quotas:
+      maxSize: 100Gi
+  preservePoolsOnDelete: true
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStore
+metadata:
+  name: elkan-kueyen-local
+  namespace: rook-ceph
+spec:
+  preservePoolsOnDelete: true
+  gateway:
+    port: 80
+    instances: 1
+    resources:
+      limits:
+        cpu: "2"
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+  zone:
+    name: elkan-zone-kueyen-local
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rook-ceph-rgw-elkan-kueyen-local
+  namespace: rook-ceph
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    nginx.ingress.kubernetes.io/proxy-body-size: 1024m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - &host s3.elkan-local.kueyen.dev.lsst.org
+      secretName: rook-ceph-rgw-elkan-kueyen-local-ingress-tls
+  rules:
+    - host: *host
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: rook-ceph-rgw-elkan-kueyen-local
+                port:
+                  number: 80
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: elkan-kueyen-local
+provisioner: rook-ceph.ceph.rook.io/bucket
+parameters:
+  objectStoreName: elkan-kueyen-local
+  objectStoreNamespace: rook-ceph
+reclaimPolicy: Retain
