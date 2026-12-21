@@ -187,7 +187,7 @@ spec:
     nodelete: "true"
     nosizechange: "true"
     pg_autoscale_mode: "off"
-    pg_num: "4096"
+    pg_num: "8192"
   quotas:
     maxSize: 14Pi
 ---
