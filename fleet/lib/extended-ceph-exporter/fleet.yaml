@@ -52,8 +52,25 @@ targetCustomizations:
             - chango
     helm:
       values:
+        # chango is a read-only replica, so the user is created on kueyen instead
+        postInstallJob:
+          enabled: false
         config:
-          rgw:
-            host: http://rook-ceph-rgw-elkan:80
-            existingSecret:
-              name: rook-ceph-object-user-elkan-extended-ceph-exporter
+          rgwRealms:
+            realms:
+              - name: elkan-realm-kueyen
+                host: http://rook-ceph-rgw-elkan-kueyen:80
+                accessKey: $RGW_ACCESS_KEY
+                secretKey: $RGW_SECRET_KEY
+                skipTLSVerify: false
+        additionalEnv:
+          - name: RGW_ACCESS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: cephobjectstoreuser-extended-ceph-exporter
+                key: AWS_ACCESS_KEY_ID
+          - name: RGW_SECRET_KEY
+            valueFrom:
+              secretKeyRef:
+                name: cephobjectstoreuser-extended-ceph-exporter
+                key: AWS_SECRET_ACCESS_KEY
