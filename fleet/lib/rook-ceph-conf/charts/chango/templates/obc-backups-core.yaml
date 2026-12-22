@@ -1,0 +1,29 @@
+---
+# Bucket of the hypervisor restic backups; each host has its own restic
+# repository under backups-core/<fqdn>. Never add a lifecycle rule that
+# expires objects: restic manages its own retention, and expiring its files
+# corrupts the repositories.
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: &name backups-core
+  namespace: rook-ceph
+spec:
+  bucketName: *name
+  storageClassName: backups-core
+  additionalConfig:
+    bucketOwner: backups-core
+    bucketMaxSize: 10Ti
+    bucketLifecycle: |
+      {
+        "Rules": [
+          {
+            "ID": "AbortIncompleteMultipartUploads",
+            "Status": "Enabled",
+            "Prefix": "",
+            "AbortIncompleteMultipartUpload": {
+              "DaysAfterInitiation": 1
+            }
+          }
+        ]
+      }

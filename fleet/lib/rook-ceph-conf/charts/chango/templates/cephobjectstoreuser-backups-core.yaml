@@ -1,0 +1,15 @@
+---
+# S3 user of the hypervisor restic backups. Rook puts its keys in the secret
+# rook-ceph-object-user-backups-core-backups-core; they go, eyaml-encrypted,
+# into role/hypervisor.eyaml in lsst-puppet-hiera-private.
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStoreUser
+metadata:
+  name: backups-core
+  namespace: rook-ceph
+spec:
+  store: backups-core
+  clusterNamespace: rook-ceph
+  displayName: hypervisor restic backups
+  quotas:
+    maxBuckets: 1

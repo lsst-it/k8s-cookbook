@@ -1,0 +1,113 @@
+---
+# backups-core: writable object store on chango for the restic backups of
+# the hypervisors (profile::core::libvirt_backup in lsst-control). Unlike
+# elkan, nothing is replicated: this realm has one zone group with one zone,
+# on chango. Names follow the ITTN-088 convention, with "backups" in place of
+# "elkan" and "core" in place of the source hostname.
+#
+# chango's default realm stays elkan-realm-kueyen, so radosgw-admin commands
+# for this store need --rgw-realm=backups-realm-core.
+apiVersion: ceph.rook.io/v1
+kind: CephObjectRealm
+metadata:
+  name: backups-realm-core
+  namespace: rook-ceph
+spec:
+  defaultRealm: false
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectZoneGroup
+metadata:
+  name: backups-zonegroup-core
+  namespace: rook-ceph
+spec:
+  realm: backups-realm-core
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectZone
+metadata:
+  name: backups-zone-core
+  namespace: rook-ceph
+spec:
+  zoneGroup: backups-zonegroup-core
+  metadataPool:
+    failureDomain: host
+    deviceClass: hdd
+    replicated:
+      size: 3
+    parameters:
+      nodelete: "true"
+    quotas:
+      maxSize: 10Gi
+  dataPool:
+    failureDomain: host
+    deviceClass: hdd
+    replicated:
+      size: 3
+    parameters:
+      nodelete: "true"
+    # sized from core03 (150G used in /vm): ~2T for a first backup of all
+    # hypervisors, plus 4 weekly snapshots of changes, with room to grow;
+    # kept above the bucket quota so that is reached first
+    quotas:
+      maxSize: 12Ti
+  preservePoolsOnDelete: true
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStore
+metadata:
+  name: backups-core
+  namespace: rook-ceph
+spec:
+  preservePoolsOnDelete: true
+  gateway:
+    port: 80
+    instances: 2
+    resources:
+      limits:
+        cpu: "4"
+        memory: 4Gi
+      requests:
+        cpu: "1"
+        memory: 2Gi
+  zone:
+    name: backups-zone-core
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rook-ceph-rgw-backups-core
+  namespace: rook-ceph
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    nginx.ingress.kubernetes.io/proxy-body-size: 1024m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - &host s3.backups-core.chango.ls.lsst.org
+      secretName: rook-ceph-rgw-backups-core-ingress-tls
+  rules:
+    - host: *host
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: rook-ceph-rgw-backups-core
+                port:
+                  number: 80
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: backups-core
+provisioner: rook-ceph.ceph.rook.io/bucket
+parameters:
+  objectStoreName: backups-core
+  objectStoreNamespace: rook-ceph
+reclaimPolicy: Retain

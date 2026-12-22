@@ -146,3 +146,31 @@ page 4.
   the source's capacity (a 1 TiB cap on kueyen), so keep bucket sizes small.
 - **Deleting on the source deletes on chango too.** This is a mirror, not a
   backup with history.
+
+## backups-core: hypervisor backups (not replicated)
+
+Chango also hosts one **writable** object store that is not part of elkan:
+**backups-core**, which holds the weekly restic backups of the Puppet
+`hypervisor` hosts (`profile::core::libvirt_backup` in lsst-control). It is
+written to directly on chango and copied nowhere. The rules above about
+read-only replicas do not apply to it.
+
+| Component          | Name                                         |
+| ------------------ | -------------------------------------------- |
+| Realm              | `backups-realm-core`                         |
+| Zone group         | `backups-zonegroup-core`                     |
+| Zone               | `backups-zone-core`                          |
+| Object store (RGW) | `backups-core`                               |
+| Storage class      | `backups-core`                               |
+| User and bucket    | `backups-core`                               |
+| Endpoint           | `https://s3.backups-core.chango.ls.lsst.org` |
+
+- **Its own realm.** It has one zone group with one zone, so nothing is
+  replicated, and a problem in elkan cannot affect it. Chango's default realm
+  stays `elkan-realm-kueyen`, so `radosgw-admin` commands for this store need
+  `--rgw-realm=backups-realm-core`.
+- **Keys.** Rook puts the user's keys in the secret
+  `rook-ceph-object-user-backups-core-backups-core`. They are stored,
+  eyaml-encrypted, in `role/hypervisor.eyaml` in lsst-puppet-hiera-private.
+- **No expiring lifecycle rules.** restic manages its own retention; expiring
+  its objects would corrupt the repositories.
