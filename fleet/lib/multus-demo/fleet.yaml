@@ -31,6 +31,7 @@ targetCustomizations:
       values:
         networks:
           - lhn
+          - reuna
   - name: pillan
     clusterSelector:
       matchExpressions:
